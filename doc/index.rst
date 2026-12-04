@@ -56,7 +56,7 @@ Command line options:
    * - ``topics``
      - Fields to plot, like ``/turtle1/pose/x /turtle1/pose/y``.
        ``/turtle1/pose/x:y`` and ``/turtle1/pose/x,/turtle1/pose/y`` are short forms of the same.
-       See :ref:`Known issues`: today these fields are usually lost at startup.
+       If a topic isn't published yet, ``rqt_plot`` waits up to 10 seconds for it.
 
 .. _Choosing what to plot:
 
@@ -123,7 +123,7 @@ To change the width, zoom:
 * with Matplotlib, choose the magnifier in the toolbar and draw a box: with the left button to zoom in, with the right button to zoom out;
 * with PyQtGraph, use the mouse wheel.
 
-The fields, the backend and autoscroll are saved when ``rqt_plot`` closes, and restored the next time (but see :ref:`Known issues`).
+The fields, the backend and autoscroll are saved when ``rqt_plot`` closes, and restored the next time.
 
 4. Plotting backends
 --------------------
@@ -144,9 +144,6 @@ The fields, the backend and autoscroll are saved when ``rqt_plot`` closes, and r
 5. Known issues
 ---------------
 
-* Fields given on the command line, and the fields of the last session, are added when ``rqt_plot`` starts,
-  usually before it has discovered the topics: they are ignored, and the plot starts empty (`#4 <https://github.com/ros-visualization/rqt_plot/issues/4>`_).
-  Add the fields from the window instead.
 * When the plot has no data, at startup or after Clear, the time axis shrinks to 1 second, and stays at that width when data arrives.
   Zoom out to make it wider.
 * A message with a header but no stamp is plotted out of the view (see :ref:`above <Choosing what to plot>`).
