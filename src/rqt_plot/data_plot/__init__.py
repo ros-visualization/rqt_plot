@@ -445,17 +445,17 @@ class DataPlot(QWidget):
             x_limit = self.get_xlim()
             x_width = x_limit[1] - x_limit[0]
 
-            # reset the upper x_limit so that we ignore the previous position
-            x_limit[1] = -numpy.inf
-
             # get largest X value
+            x_max = -numpy.inf
             for curve_id in self._curves:
                 curve = self._curves[curve_id]
                 if len(curve['x']) > 0:
-                    x_limit[1] = max(x_limit[1], curve['x'].max())
+                    x_max = max(x_max, curve['x'].max())
 
-            # set lower limit based on width
-            x_limit[0] = x_limit[1] - x_width
+            # move the view to the largest X value, keeping its width. Without
+            # data, keep the view as it is: the width would be lost.
+            if not numpy.isinf(x_max):
+                x_limit = [x_max - x_width, x_max]
         else:
             # don't modify limit, or get it from plot
             x_limit = self.get_xlim()
