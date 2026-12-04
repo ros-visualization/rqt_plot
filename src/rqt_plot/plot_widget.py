@@ -192,6 +192,9 @@ def is_plottable(node, topic_name):
 
 class PlotWidget(QWidget):
     _redraw_interval = 40
+    # Topics added at startup may not be discovered yet: retry them for a while.
+    _pending_topics_interval = 500
+    _pending_topics_timeout = 10.0
 
     def __init__(self, node, initial_topics=None, start_paused=False):
         super().__init__()
@@ -221,6 +224,11 @@ class PlotWidget(QWidget):
         self._rosdata = {}
         self._remove_topic_menu = QMenu()
 
+        self._pending_topics = []
+        self._pending_topics_deadline = 0.0
+        self._pending_topics_timer = QTimer(self)
+        self._pending_topics_timer.timeout.connect(self._add_pending_topics)
+
         # init and start update timer for plot
         self._update_plot_timer = QTimer(self)
         self._update_plot_timer.timeout.connect(self.update_plot)
@@ -241,8 +249,7 @@ class PlotWidget(QWidget):
         self.data_plot.dragEnterEvent = self.dragEnterEvent
 
         if self._initial_topics:
-            for topic_name in self._initial_topics:
-                self.add_topic(topic_name)
+            self.add_topics_when_available(self._initial_topics)
             self._initial_topics = None
         else:
             for topic_name, rosdata in self._rosdata.items():
@@ -374,6 +381,38 @@ class PlotWidget(QWidget):
         if topics_changed:
             self._subscribed_topics_changed()
 
+    def has_topics(self):
+        return bool(self._rosdata or self._pending_topics)
+
+    def topic_names(self):
+        return list(self._rosdata.keys()) + self._pending_topics
+
+    def add_topics_when_available(self, topic_names):
+        """Add the topics now, or once they are discovered."""
+        self._pending_topics.extend(t for t in topic_names if t not in self._pending_topics)
+        self._pending_topics_deadline = time.time() + self._pending_topics_timeout
+        self._add_pending_topics()
+
+    def _add_pending_topics(self):
+        not_found = []
+        for topic_name in self._pending_topics:
+            fields, message = get_plot_fields(self._node, topic_name)
+            if fields:
+                self.add_topic(topic_name)
+            else:
+                not_found.append((topic_name, message))
+        self._pending_topics = [topic_name for topic_name, _ in not_found]
+
+        if not not_found:
+            self._pending_topics_timer.stop()
+        elif time.time() > self._pending_topics_deadline:
+            for topic_name, message in not_found:
+                qWarning(f'PlotWidget: cannot plot {topic_name}: {message}')
+            self._pending_topics = []
+            self._pending_topics_timer.stop()
+        elif not self._pending_topics_timer.isActive():
+            self._pending_topics_timer.start(self._pending_topics_interval)
+
     def remove_topic(self, topic_name):
         self._rosdata[topic_name].close()
         del self._rosdata[topic_name]
@@ -387,6 +426,8 @@ class PlotWidget(QWidget):
         self.data_plot.redraw()
 
     def clean_up_subscribers(self):
+        self._pending_topics = []
+        self._pending_topics_timer.stop()
         for topic_name, rosdata in self._rosdata.items():
             rosdata.close()
             self.data_plot.remove_curve(topic_name)
