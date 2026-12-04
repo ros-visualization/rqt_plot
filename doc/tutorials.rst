@@ -52,8 +52,8 @@ Type ``/turtle1/pose/`` with the trailing ``/`` and press ``Enter``: the other f
 4. Make the time axis wider
 ---------------------------
 
-The time axis shows only 1 second (see :ref:`Known issues`).
-To show about 10 seconds:
+The time axis shows the last 10 seconds.
+To show more, zoom out:
 
 * with Matplotlib, choose the magnifier in the toolbar, and draw a narrow box with the right mouse button: the narrower the box, the more it zooms out. Choose the magnifier again to finish.
 * with PyQtGraph, scroll down with the mouse wheel over the plot.

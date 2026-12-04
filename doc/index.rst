@@ -147,8 +147,6 @@ The fields, the backend and autoscroll are saved when ``rqt_plot`` closes, and r
 * Fields given on the command line, and the fields of the last session, are added when ``rqt_plot`` starts,
   usually before it has discovered the topics: they are ignored, and the plot starts empty (`#4 <https://github.com/ros-visualization/rqt_plot/issues/4>`_).
   Add the fields from the window instead.
-* When the plot has no data, at startup or after Clear, the time axis shrinks to 1 second, and stays at that width when data arrives.
-  Zoom out to make it wider.
 * A message with a header but no stamp is plotted out of the view (see :ref:`above <Choosing what to plot>`).
 * If a topic name is the start of another one, like ``/point`` and ``/point/shifted``, the fields of the second one can't be plotted
   (`#68 <https://github.com/ros-visualization/rqt_plot/issues/68>`_).
