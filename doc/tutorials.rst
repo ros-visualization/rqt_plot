@@ -30,7 +30,7 @@ In a second terminal, make the turtle drive in circles:
    $ ros2 run rqt_plot rqt_plot
 
 The plot is empty.
-``rqt_plot`` can also be given the fields on the command line, but today they are usually lost at startup: see :ref:`Known issues`.
+The fields can also be given on the command line: ``ros2 run rqt_plot rqt_plot /turtle1/pose/x:y`` plots the same as the next step.
 
 3. Plot the position of the turtle
 ----------------------------------
@@ -101,9 +101,8 @@ PyQtGraph is disabled when it isn't installed:
 ----------
 
 Close ``rqt_plot`` and start it again.
-It restores the backend and autoscroll.
-It tries to restore the fields too, but they are usually lost (see :ref:`Known issues`): add them again from the window.
-``-e`` starts without them:
+It restores the fields, the backend and autoscroll.
+``-e`` starts without the fields:
 
 .. code-block:: console
 
