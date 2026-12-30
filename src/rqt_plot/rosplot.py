@@ -40,6 +40,15 @@ class RosPlotException(Exception):
     pass
 
 
+def get_matching_topic(node, topic):
+    """Return the longest topic matching whole path components and its types."""
+    matches = (
+        (name, types) for name, types in node.get_topic_names_and_types()
+        if topic == name or topic.startswith(name + '/')
+    )
+    return max(matches, key=lambda match: len(match[0]), default=(None, []))
+
+
 def _get_topic_type(node, topic):
     """
     Get the topic type.
@@ -47,15 +56,12 @@ def _get_topic_type(node, topic):
     :returns: topic type, real topic name, and rest of name referenced
       if the topic points to a field within a topic, e.g. /rosout/msg, ``str, str, str``
     """
-    val = node.get_topic_names_and_types()
-    matches = [(t, t_types) for t, t_types in val if t == topic or topic.startswith(t + '/')]
-    for t, t_types in matches:
-        for t_type in t_types:
-            if t_type == topic:
-                return t_type, None, None
-        for t_type in t_types:
-            if t_type != '*':
-                return t_type, t, topic[len(t):]
+    name, types = get_matching_topic(node, topic)
+    if topic in types:
+        return topic, None, None
+    for topic_type in types:
+        if topic_type != '*':
+            return topic_type, name, topic[len(name):]
     return None, None, None
 
 
