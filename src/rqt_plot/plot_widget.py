@@ -48,7 +48,7 @@ from rosidl_runtime_py import import_message_from_namespaced_type
 from rosidl_runtime_py.utilities import get_message
 from rosidl_runtime_py.utilities import get_message_namespaced_type
 
-from rqt_plot.rosplot import ROSData, RosPlotException
+from rqt_plot.rosplot import get_matching_topic, ROSData, RosPlotException
 
 from rqt_py_common.topic_completer import TopicCompleter
 
@@ -69,20 +69,12 @@ def _parse_field_name_and_index(field_name):
 
 
 def get_plot_fields(node, topic_name):
-    topics = node.get_topic_names_and_types()
-    real_topic = None
-    for name, topic_types in topics:
-        candidate = name.split('/')
-        desired = topic_name.split('/')
-        if candidate == desired[:len(candidate)]:
-            real_topic = name
-            topic_type_str = topic_types[0] if topic_types else None
-            break
+    real_topic, topic_types = get_matching_topic(node, topic_name)
     if real_topic is None:
         message = "topic '%s' does not exist" % (topic_name)
         return [], message
 
-    if topic_type_str is None:
+    if not topic_types:
         message = "no topic types found for topic '%s'" % (topic_name)
         return [], message
 
@@ -92,6 +84,7 @@ def get_plot_fields(node, topic_name):
 
     nested_field_path = topic_name[len(real_topic) + 1:]
 
+    topic_type_str = topic_types[0]
     message_class = get_message(topic_type_str)
     if message_class is None:
         message = f'message class "{topic_type_str}" is invalid'

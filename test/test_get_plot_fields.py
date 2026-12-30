@@ -27,10 +27,42 @@
 # POSSIBILITY OF SUCH DAMAGE.
 
 import unittest
+from unittest.mock import Mock
 
 import rclpy
 from rclpy.node import Node
 from rqt_plot.plot_widget import get_plot_fields
+from rqt_plot.rosplot import get_topic_type
+
+
+class TestTopicResolution(unittest.TestCase):
+
+    def test_longest_matching_topic(self) -> None:
+        node = Mock(spec=Node)
+        parent = ('/sensor', ['std_msgs/msg/String'])
+        child = ('/sensor/shifted', ['std_msgs/msg/Float64'])
+        path = '/sensor/shifted/data'
+
+        for topics in ([parent, child], [child, parent]):
+            with self.subTest(topics=topics):
+                node.get_topic_names_and_types.return_value = topics
+                self.assertEqual(
+                    (['/sensor/shifted/data'], "topic '/sensor/shifted/data' is numeric"),
+                    get_plot_fields(node, path))
+                self.assertEqual(
+                    ('std_msgs/msg/Float64', '/sensor/shifted', '/data'),
+                    get_topic_type(node, path))
+                self.assertEqual(
+                    ('std_msgs/msg/Float64', '/sensor/shifted', ''),
+                    get_topic_type(node, '/sensor/shifted'))
+
+    def test_partial_component_is_not_a_topic(self) -> None:
+        node = Mock(spec=Node)
+        node.get_topic_names_and_types.return_value = [('/sensor', ['std_msgs/msg/Float64'])]
+        self.assertEqual(
+            ([], "topic '/sensor2/data' does not exist"),
+            get_plot_fields(node, '/sensor2/data'))
+        self.assertEqual((None, None, None), get_topic_type(node, '/sensor2/data'))
 
 
 class TestGetPlotFields(unittest.TestCase):
